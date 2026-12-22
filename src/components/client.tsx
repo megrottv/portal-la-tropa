@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState, useSyncExternalStore } from "react";
-import { sections, site } from "@/lib/site";
+import { useState, useSyncExternalStore } from "react";
+import type { Section, Stream } from "@/lib/site";
 
 const noop = () => () => {};
 const todayText = () =>
@@ -19,50 +19,101 @@ export function TodayDate() {
   return <span>{text ? text[0].toUpperCase() + text.slice(1) : "\u00a0"}</span>;
 }
 
-export function LivePlayer({ compact = false }: { compact?: boolean }) {
-  const audio = useRef<HTMLAudioElement>(null);
-  const [playing, setPlaying] = useState(false);
-  const hasStream = Boolean(site.liveStreamUrl);
+/* ── Reproductor en vivo ──
+   Un solo <audio> compartido por todos los botones de la página, así nunca
+   suenan dos transmisiones a la vez y todos los botones muestran el mismo estado. */
+type PlayerState = { playing: boolean; url: string | null; label: string | null };
+let state: PlayerState = { playing: false, url: null, label: null };
+let audio: HTMLAudioElement | null = null;
+const listeners = new Set<() => void>();
+const emit = (s: Partial<PlayerState>) => {
+  state = { ...state, ...s };
+  listeners.forEach((l) => l());
+};
+const subscribe = (l: () => void) => {
+  listeners.add(l);
+  return () => listeners.delete(l);
+};
+const serverState: PlayerState = { playing: false, url: null, label: null };
 
-  const toggle = () => {
-    const el = audio.current;
-    if (!el || !hasStream) {
-      alert("Configurá la URL del streaming en src/lib/site.ts (liveStreamUrl).");
-      return;
-    }
-    if (playing) {
-      el.pause();
-    } else {
-      el.play().catch(() => setPlaying(false));
-    }
-    setPlaying(!playing);
-  };
+function play(stream: Stream) {
+  if (!audio) {
+    audio = new Audio();
+    audio.preload = "none";
+    audio.addEventListener("pause", () => emit({ playing: false }));
+    audio.addEventListener("playing", () => emit({ playing: true }));
+    audio.addEventListener("error", () => emit({ playing: false }));
+  }
+  if (audio.src !== stream.url) audio.src = stream.url;
+  emit({ url: stream.url, label: stream.label, playing: true });
+  audio.play().catch(() => emit({ playing: false }));
+}
+function pause() {
+  if (audio) {
+    audio.pause();
+    // Cortar la conexión para no seguir descargando el streaming.
+    audio.removeAttribute("src");
+    audio.load();
+  }
+  emit({ playing: false });
+}
+
+export function LivePlayer({ streams, compact = false }: { streams: Stream[]; compact?: boolean }) {
+  const s = useSyncExternalStore(subscribe, () => state, () => serverState);
+  const [choice, setChoice] = useState(0);
+  if (!streams.length) return null;
+  const current = streams.find((x) => x.url === s.url) ?? streams[choice] ?? streams[0];
+  const playingHere = s.playing && streams.some((x) => x.url === s.url);
 
   return (
     <div className={`flex items-center gap-3 ${compact ? "" : "rounded-lg bg-ink p-4 text-white"}`}>
       <button
-        onClick={toggle}
-        aria-label={playing ? "Pausar transmisión en vivo" : "Escuchar en vivo"}
+        onClick={() => (playingHere ? pause() : play(current))}
+        aria-label={playingHere ? "Pausar transmisión en vivo" : "Escuchar en vivo"}
         className="grid size-10 shrink-0 place-items-center rounded-full bg-brand text-white transition hover:bg-brand-dark"
       >
-        {playing ? (
+        {playingHere ? (
           <svg viewBox="0 0 24 24" className="size-5 fill-current"><path d="M6 5h4v14H6zM14 5h4v14h-4z" /></svg>
         ) : (
           <svg viewBox="0 0 24 24" className="ml-0.5 size-5 fill-current"><path d="M7 4l13 8-13 8z" /></svg>
         )}
       </button>
-      <div className="leading-tight">
+      <div className="min-w-0 leading-tight">
         <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide">
-          <span className="live-dot inline-block size-2 rounded-full bg-brand" /> En vivo
+          <span className={`inline-block size-2 rounded-full bg-brand ${playingHere ? "live-dot" : ""}`} /> En vivo
         </div>
-        <div className={`text-sm font-semibold ${compact ? "text-ink" : ""}`}>{site.liveLabel}</div>
+        {streams.length > 1 ? (
+          <select
+            aria-label="Elegir transmisión"
+            value={streams.indexOf(current)}
+            onChange={(e) => {
+              const i = Number(e.target.value);
+              setChoice(i);
+              if (playingHere) play(streams[i]);
+            }}
+            className={`max-w-48 truncate bg-transparent text-sm font-semibold focus:outline-none ${compact ? "text-ink" : "text-white [&>option]:text-ink"}`}
+          >
+            {streams.map((x, i) => (
+              <option key={x.url} value={i}>{x.label}</option>
+            ))}
+          </select>
+        ) : (
+          <div className={`truncate text-sm font-semibold ${compact ? "text-ink" : ""}`}>{current.label}</div>
+        )}
       </div>
-      {hasStream && <audio ref={audio} src={site.liveStreamUrl} preload="none" />}
     </div>
   );
 }
 
-export function MobileMenu() {
+export function MobileMenu({
+  name,
+  sections,
+  streams,
+}: {
+  name: string;
+  sections: Section[];
+  streams: Stream[];
+}) {
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -77,14 +128,9 @@ export function MobileMenu() {
       </button>
       {open && (
         <div className="fixed inset-0 z-50 bg-black/50 md:hidden" onClick={() => setOpen(false)}>
-          <nav
-            className="h-full w-72 bg-white p-5 shadow-xl"
-            onClick={(e) => e.stopPropagation()}
-          >
+          <nav className="h-full w-72 overflow-y-auto bg-white p-5 shadow-xl" onClick={(e) => e.stopPropagation()}>
             <div className="mb-6 flex items-center justify-between">
-              <span className="headline text-2xl font-black text-ink">
-                {site.name}
-              </span>
+              <span className="headline text-2xl font-black text-ink">{name}</span>
               <button onClick={() => setOpen(false)} aria-label="Cerrar menú" className="text-2xl">×</button>
             </div>
             <ul className="space-y-1">
@@ -106,9 +152,11 @@ export function MobileMenu() {
                 </li>
               ))}
             </ul>
-            <div className="mt-6 border-t border-line pt-4">
-              <LivePlayer compact />
-            </div>
+            {streams.length > 0 && (
+              <div className="mt-6 border-t border-line pt-4">
+                <LivePlayer streams={streams} compact />
+              </div>
+            )}
           </nav>
         </div>
       )}

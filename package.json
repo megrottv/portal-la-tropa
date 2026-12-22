@@ -10,8 +10,10 @@
     "seed": "node --env-file=.env.local scripts/seed.mjs"
   },
   "dependencies": {
+    "@sanity/color-input": "^7.0.2",
     "@sanity/image-url": "^2.2.0",
     "@sanity/vision": "^7.1.0",
+    "fast-xml-parser": "^5.12.1",
     "next": "16.5.3",
     "next-sanity": "^13.5.2",
     "react": "19.3.1",

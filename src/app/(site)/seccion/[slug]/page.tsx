@@ -3,15 +3,18 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AdSlot, Card, MostRead, RowCard } from "@/components/cards";
 import { bySection } from "@/lib/news";
-import { getSection, sections } from "@/lib/site";
+import { getSection, getSections } from "@/lib/settings";
 
-export function generateStaticParams() {
+export async function generateStaticParams() {
+  const sections = await getSections();
+  // Con Cache Components hay que devolver al menos un valor.
+  if (sections.length === 0) return [{ slug: "__sin-categorias__" }];
   return sections.map((s) => ({ slug: s.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/seccion/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const s = getSection(slug);
+  const s = await getSection(slug);
   return { title: s ? `${s.name}: últimas noticias` : "Sección" };
 }
 
@@ -35,7 +38,7 @@ function Skeleton() {
 
 async function SectionContent({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const section = getSection(slug);
+  const section = await getSection(slug);
   if (!section) notFound();
   const list = await bySection(slug);
   const [first, second, ...rest] = list;

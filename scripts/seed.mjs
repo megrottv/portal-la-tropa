@@ -104,7 +104,7 @@ for (const [slug, section, title, summary, authorId, hoursAgo, views, extra = {}
     _type: "article",
     title,
     slug: { _type: "slug", current: slug },
-    section,
+    section: { _type: "reference", _ref: `section-${section}` },
     summary,
     author: { _type: "reference", _ref: `author-${authorId}` },
     publishedAt: new Date(now - hoursAgo * 3600_000).toISOString(),

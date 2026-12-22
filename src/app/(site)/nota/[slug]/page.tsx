@@ -3,12 +3,11 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { PortableText, type PortableTextComponents } from "next-sanity";
+import { PortableText } from "next-sanity";
 import { AdSlot, Card, Kicker, MostRead } from "@/components/cards";
 import { ShareButtons } from "@/components/client";
+import { bodyComponents } from "@/components/portable";
 import { formatDate, getAllArticles, getArticle, related, youtubeEmbed } from "@/lib/news";
-import { getSection } from "@/lib/site";
-import { imageUrl } from "@/sanity/client";
 
 export async function generateStaticParams() {
   const all = await getAllArticles();
@@ -47,43 +46,11 @@ function Skeleton() {
   );
 }
 
-const bodyComponents: PortableTextComponents = {
-  block: {
-    h2: ({ children }) => <h2 className="headline pt-4 text-2xl font-bold text-ink">{children}</h2>,
-    h3: ({ children }) => <h3 className="headline pt-2 text-xl font-bold text-ink">{children}</h3>,
-    blockquote: ({ children }) => (
-      <blockquote className="headline border-l-4 border-brand pl-5 text-xl italic text-ink">{children}</blockquote>
-    ),
-  },
-  marks: {
-    link: ({ children, value }) => (
-      <a href={value?.href} className="font-semibold text-brand underline" target="_blank" rel="noopener noreferrer">
-        {children}
-      </a>
-    ),
-  },
-  list: {
-    bullet: ({ children }) => <ul className="list-disc space-y-2 pl-6">{children}</ul>,
-    number: ({ children }) => <ol className="list-decimal space-y-2 pl-6">{children}</ol>,
-  },
-  types: {
-    image: ({ value }) =>
-      value?.asset ? (
-        <figure>
-          <div className="relative aspect-video overflow-hidden rounded-lg bg-soft">
-            <Image src={imageUrl(value)} alt={value.caption ?? ""} fill sizes="(min-width:1024px) 66vw, 100vw" className="object-cover" />
-          </div>
-          {value.caption && <figcaption className="mt-2 text-xs text-muted">{value.caption}</figcaption>}
-        </figure>
-      ) : null,
-  },
-};
 
 async function ArticleContent({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const a = await getArticle(slug);
   if (!a) notFound();
-  const section = getSection(a.section);
   const more = await related(a);
   const embed = youtubeEmbed(a.videoUrl);
   // Publicidad después del segundo párrafo.
@@ -95,12 +62,12 @@ async function ArticleContent({ params }: { params: Promise<{ slug: string }> })
       <nav className="mb-4 text-xs font-semibold text-muted">
         <Link href="/" className="hover:text-brand">Inicio</Link>
         <span className="mx-2">/</span>
-        <Link href={`/seccion/${a.section}`} className="hover:text-brand">{section?.name}</Link>
+        <Link href={`/seccion/${a.section}`} className="hover:text-brand">{a.sectionName}</Link>
       </nav>
 
       <div className="grid gap-10 lg:grid-cols-[2fr_1fr]">
         <article>
-          <Kicker section={a.section} />
+          <Kicker a={a} />
           <h1 className="headline mt-2 text-3xl font-black leading-tight text-ink md:text-5xl">{a.title}</h1>
           <p className="mt-4 text-lg leading-relaxed text-muted md:text-xl">{a.summary}</p>
 

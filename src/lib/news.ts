@@ -1,12 +1,13 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { defineQuery, type PortableTextBlock } from "next-sanity";
 import { client, imageUrl } from "@/sanity/client";
-import type { SectionSlug } from "./site";
 
 // Las notas se cargan desde Sanity (panel de redacción en /studio).
 export type Article = {
   slug: string;
-  section: SectionSlug;
+  section: string; // slug de la categoría
+  sectionName: string;
+  sectionColor: string;
   title: string;
   summary: string;
   author: string;
@@ -23,12 +24,15 @@ export type Article = {
   breaking?: boolean;
   featured?: boolean;
   opinion?: boolean;
+  sourceName?: string;
+  sourceUrl?: string;
 };
 
 const ARTICLES_QUERY = defineQuery(`*[_type == "article" && defined(slug.current) && publishedAt <= now()]
   | order(publishedAt desc) {
-    "slug": slug.current, section, title, summary, publishedAt, body, tags, views, videoUrl,
-    breaking, featured, opinion, mainImage,
+    "slug": slug.current, "section": section->slug.current, "sectionName": section->name,
+    "sectionColor": section->color, title, summary, publishedAt, body, tags, views, videoUrl,
+    breaking, featured, opinion, mainImage, sourceName, sourceUrl,
     "author": author->name, "authorPhoto": author->photo
   }`);
 
@@ -46,6 +50,9 @@ export async function getAllArticles(): Promise<Article[]> {
   const raw = (await client.fetch(ARTICLES_QUERY)) as Raw[];
   return raw.map((r) => ({
     ...r,
+    section: r.section ?? "sin-categoria",
+    sectionName: r.sectionName ?? "Noticias",
+    sectionColor: r.sectionColor ?? "#1f6fb2",
     author: r.author ?? "Redacción",
     authorPhoto: r.authorPhoto?.asset ? imageUrl(r.authorPhoto as never, 160, 160) : undefined,
     image: r.mainImage?.asset ? imageUrl(r.mainImage as never) : "/placeholder.svg",

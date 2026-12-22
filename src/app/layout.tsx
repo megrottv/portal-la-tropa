@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Inter, Merriweather } from "next/font/google";
-import { site } from "@/lib/site";
+import { getSettings } from "@/lib/settings";
 import "./globals.css";
 
 const sans = Inter({ variable: "--font-sans", subsets: ["latin"] });
@@ -10,14 +10,17 @@ const serif = Merriweather({
   weight: ["400", "700", "900"],
 });
 
-export const metadata: Metadata = {
-  title: {
-    default: `${site.name} – ${site.slogan}`,
-    template: `%s | ${site.name}`,
-  },
-  description: site.description,
-  icons: { icon: site.logo, apple: site.logo },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const s = await getSettings();
+  return {
+    title: {
+      default: s.slogan ? `${s.name} – ${s.slogan}` : s.name,
+      template: `%s | ${s.name}`,
+    },
+    description: s.description,
+    icons: { icon: s.logo, apple: s.logo },
+  };
+}
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

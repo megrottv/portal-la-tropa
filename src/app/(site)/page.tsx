@@ -3,9 +3,12 @@ import Link from "next/link";
 import { AdSlot, Card, HeroCard, Kicker, MostRead, RowCard, SectionTitle } from "@/components/cards";
 import { LivePlayer } from "@/components/client";
 import { bySection, formatTime, frontPage, latest, opinions, videos } from "@/lib/news";
-import { sections } from "@/lib/site";
+import { getSections, getSettings } from "@/lib/settings";
 
 export default async function Home() {
+  const [settings, allSections] = await Promise.all([getSettings(), getSections()]);
+  const sections = allSections.filter((s) => s.showOnHome);
+  const streams = settings.showPlayer ? settings.streams : [];
   const [top, flash, vids, ops, bySec] = await Promise.all([
     frontPage(7),
     latest(8),
@@ -41,7 +44,7 @@ export default async function Home() {
         </div>
 
         <aside className="space-y-6">
-          <LivePlayer />
+          {streams.length > 0 && <LivePlayer streams={streams} />}
           <div>
             <SectionTitle title="Al instante" />
             <ul className="relative space-y-4 border-l-2 border-line pl-4">
@@ -95,7 +98,7 @@ export default async function Home() {
                     </span>
                   </span>
                 </Link>
-                <div className="mt-2"><Kicker section={a.section} light /></div>
+                <div className="mt-2"><Kicker a={a} light /></div>
                 <h3 className="headline mt-1 font-bold leading-snug">
                   <Link href={`/nota/${a.slug}`} className="hover:underline">{a.title}</Link>
                 </h3>

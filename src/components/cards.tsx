@@ -1,18 +1,15 @@
 import Image from "next/image";
 import Link from "next/link";
 import { type Article, formatTime, mostRead } from "@/lib/news";
-import { getSection } from "@/lib/site";
 
-export function Kicker({ section, light = false }: { section: string; light?: boolean }) {
-  const s = getSection(section);
-  if (!s) return null;
+export function Kicker({ a, light = false }: { a: Pick<Article, "section" | "sectionName" | "sectionColor">; light?: boolean }) {
   return (
     <Link
-      href={`/seccion/${s.slug}`}
+      href={`/seccion/${a.section}`}
       className={`text-[11px] font-black uppercase tracking-widest hover:underline ${light ? "text-white" : ""}`}
-      style={light ? undefined : { color: s.color }}
+      style={light ? undefined : { color: a.sectionColor }}
     >
-      {s.name}
+      {a.sectionName}
     </Link>
   );
 }
@@ -49,7 +46,7 @@ export function HeroCard({ a }: { a: Article }) {
           {a.breaking && (
             <span className="mr-2 rounded bg-brand px-2 py-0.5 text-[11px] font-black uppercase text-white">Urgente</span>
           )}
-          <Kicker section={a.section} light />
+          <Kicker a={a} light />
         </div>
         <h2 className="headline pointer-events-auto mt-2 text-2xl font-extrabold leading-tight text-white md:text-4xl">
           <Link href={`/nota/${a.slug}`} className="hover:underline">{a.title}</Link>
@@ -65,7 +62,7 @@ export function Card({ a, showSummary = false, big = false }: { a: Article; show
   return (
     <article className="flex flex-col gap-2">
       <Thumb a={a} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" />
-      <Kicker section={a.section} />
+      <Kicker a={a} />
       <h3 className={`headline font-bold leading-snug ${big ? "text-2xl" : "text-lg"}`}>
         <Link href={`/nota/${a.slug}`} className="link-title">{a.title}</Link>
       </h3>
@@ -80,7 +77,7 @@ export function RowCard({ a }: { a: Article }) {
     <article className="grid grid-cols-[120px_1fr] gap-3 sm:grid-cols-[160px_1fr]">
       <Thumb a={a} sizes="160px" />
       <div>
-        <Kicker section={a.section} />
+        <Kicker a={a} />
         <h3 className="headline mt-1 font-bold leading-snug">
           <Link href={`/nota/${a.slug}`} className="link-title">{a.title}</Link>
         </h3>
@@ -116,7 +113,7 @@ export async function MostRead({ n = 5 }: { n?: number }) {
           <li key={a.slug} className="flex gap-3 border-b border-line pb-4 last:border-0">
             <span className="headline w-8 shrink-0 text-4xl font-black leading-none text-brand">{i + 1}</span>
             <div>
-              <Kicker section={a.section} />
+              <Kicker a={a} />
               <h3 className="headline font-bold leading-snug">
                 <Link href={`/nota/${a.slug}`} className="link-title">{a.title}</Link>
               </h3>
