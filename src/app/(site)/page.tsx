@@ -61,6 +61,7 @@ export default async function Home() {
       </section>
 
       {/* Más noticias + lo más leído */}
+      {rest.length > 2 && (
       <section className="mt-12 grid gap-8 lg:grid-cols-[2fr_1fr]">
         <div>
           <SectionTitle title="Más noticias" />
@@ -72,8 +73,10 @@ export default async function Home() {
         </div>
         <MostRead />
       </section>
+      )}
 
       {/* Videos */}
+      {vids.length > 0 && (
       <section className="-mx-4 mt-12 bg-ink px-4 py-10 text-white">
         <div className="mx-auto max-w-7xl">
           <div className="mb-5 flex items-end justify-between border-b-2 border-white/30 pb-2">
@@ -101,8 +104,10 @@ export default async function Home() {
           </div>
         </div>
       </section>
+      )}
 
       {/* Opinión */}
+      {ops.length > 0 && (
       <section className="mt-12">
         <SectionTitle title="Opinión" />
         <div className="grid gap-6 md:grid-cols-3">
@@ -121,6 +126,7 @@ export default async function Home() {
           ))}
         </div>
       </section>
+      )}
 
       <AdSlot className="my-12 h-24" label="Publicidad 970 × 90" />
 

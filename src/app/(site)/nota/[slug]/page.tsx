@@ -12,6 +12,9 @@ import { imageUrl } from "@/sanity/client";
 
 export async function generateStaticParams() {
   const all = await getAllArticles();
+  // Con Cache Components hay que devolver al menos un valor: si todavía no hay
+  // notas, se usa uno de relleno que termina en "no encontrada" (404).
+  if (all.length === 0) return [{ slug: "__sin-notas__" }];
   return all.map((a) => ({ slug: a.slug }));
 }
 
