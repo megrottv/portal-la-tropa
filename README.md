@@ -1,36 +1,47 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# La Tropa — portal de noticias
 
-## Getting Started
+Portal de Radio La Tropa: https://portal.radiolatropa.com
 
-First, run the development server:
+Portal de noticias hecho con Next.js 16 (App Router) y Tailwind CSS 4.
 
-```bash
+## Cómo correrlo
+
+```powershell
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Abrí http://localhost:3000
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Contenido: Sanity (CMS)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Las notas se cargan desde **Sanity**, instalado desde el Marketplace de Vercel. Las claves están en `.env.local` (se traen con `vercel env pull .env.local`).
 
-## Learn More
+- **Panel de redacción:** http://localhost:3000/studio — ahí se crean notas, autores e imágenes.
+- **Tipos de contenido:** `src/sanity/schemaTypes.ts` (Nota y Autor). La sección se elige de la lista en `src/lib/site.ts`.
+- **Destacados:** en cada nota, la pestaña "Portada y destacados" permite marcar *Último momento*, *Nota principal de portada*, *Opinión*, agregar un video de YouTube y las lecturas.
+- **Actualización:** el sitio vuelve a consultar Sanity cada 1 minuto aprox.
+- **Notas de ejemplo:** `npm run seed` vuelve a cargar las 27 notas de muestra.
+- Para que el panel funcione en cada dirección (localhost, tu dominio), agregala como *CORS origin* con credenciales en sanity.io/manage → tu proyecto → API.
 
-To learn more about Next.js, take a look at the following resources:
+## Qué incluye
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- **Portada**: barra de "Último momento" con titulares en movimiento, nota principal destacada, columna "Al instante" con la hora de cada nota, "Lo más leído", bloque de videos, columnas de opinión, bloques por sección y espacios para publicidad.
+- **Página de sección**: `/seccion/[slug]` (política, economía, sociedad, deportes, mundo, policiales, espectáculos, tecnología).
+- **Página de nota**: `/nota/[slug]`, con volanta, bajada, autor, fecha, botones para compartir, publicidad dentro del texto, etiquetas y notas relacionadas.
+- **Reproductor "En vivo"** de radio en el encabezado (configurá la URL del streaming).
+- Diseño adaptado a celulares, con menú lateral.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Dónde cambiar cada cosa
 
-## Deploy on Vercel
+| Qué | Archivo |
+| --- | --- |
+| Nombre, slogan, redes, URL del streaming | `src/lib/site.ts` |
+| Secciones y sus colores | `src/lib/site.ts` |
+| Consultas a Sanity | `src/lib/news.ts` |
+| Configuración del panel | `sanity.config.ts` |
+| Colores de la marca | `src/app/globals.css` (`--brand`, `--ink`) |
+| Encabezado y pie | `src/components/layout.tsx` |
+| Tarjetas de notas | `src/components/cards.tsx` |
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+> Las notas cargadas por `npm run seed` son de ejemplo (imágenes de picsum.photos).

@@ -1,26 +1,95 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Identidad La Tropa: azul noche, celeste y sol dorado */
+  --brand: #1f6fb2;
+  --brand-dark: #16507f;
+  --gold: #f6b40e;
+  --celeste: #74acdf;
+  --ink: #13233a;
+  --paper: #ffffff;
+  --muted: #5b6575;
+  --line: #e5e7eb;
+  --soft: #f4f5f7;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-brand: var(--brand);
+  --color-brand-dark: var(--brand-dark);
+  --color-ink: var(--ink);
+  --color-gold: var(--gold);
+  --color-celeste: var(--celeste);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-soft: var(--soft);
+  --font-sans: var(--font-sans);
+  --font-serif: var(--font-serif);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--paper);
+  color: #111827;
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+.headline {
+  font-family: var(--font-serif), Georgia, serif;
+  letter-spacing: -0.01em;
+}
+
+.link-title:hover {
+  color: var(--brand);
+}
+
+@keyframes ticker {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.ticker-track {
+  animation: ticker 45s linear infinite;
+}
+.ticker-track:hover {
+  animation-play-state: paused;
+}
+
+@keyframes pulse-dot {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+.live-dot {
+  animation: pulse-dot 1.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ticker-track,
+  .live-dot {
+    animation: none;
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+/* Letra capital en el primer párrafo de la nota */
+.article-body > p:first-child::first-letter {
+  float: left;
+  margin-right: 0.5rem;
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: 3.75rem;
+  font-weight: 900;
+  line-height: 1;
+  color: var(--brand);
 }
