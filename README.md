@@ -45,3 +45,9 @@ Las notas se cargan desde **Sanity**, instalado desde el Marketplace de Vercel. 
 | Tarjetas de notas | `src/components/cards.tsx` |
 
 > Las notas cargadas por `npm run seed` son de ejemplo (imágenes de picsum.photos).
+
+## Publicación
+
+- Código: https://github.com/megrottv/portal-la-tropa
+- Cada cambio que se sube a la rama `main` se publica solo en https://portal.radiolatropa.com (Vercel).
+- Las notas NO necesitan publicar el sitio: se cargan en `/studio` y aparecen en ~1 minuto.
